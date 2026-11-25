@@ -1,5 +1,6 @@
 import type { AssignmentFeedback, ReportRow } from "@/lib/assignmentReport";
 import type { Lesson, LessonItem, LessonRow, LessonHomework } from "@/lib/lessons";
+import type { LessonRecording } from "@/lib/lessonRecordings";
 import type { VocabularyRecord, VocabularyWord } from "@/lib/vocabulary";
 import type { LiveSession, LiveAnswer, LiveRoster } from "@/lib/liveLessons";
 import type { CourseMaterial, MaterialSummary } from "@/lib/courseMaterials";
@@ -247,6 +248,7 @@ export type Database = {
       live_session_roster: { Row: LiveRoster; Insert: never; Update: never; Relationships: [] };
       vocabulary_words: { Row: VocabularyRecord; Insert: Pick<VocabularyRecord, "word" | "definition_en" | "translation_ru" | "created_by"> & Partial<Pick<VocabularyRecord, "group_id" | "lesson_id" | "part_of_speech" | "example">>; Update: Partial<Pick<VocabularyRecord, "word" | "definition_en" | "translation_ru" | "group_id" | "lesson_id" | "part_of_speech" | "example">>; Relationships: [] };
       lessons: { Row: Lesson; Insert: Omit<Lesson, "id" | "created_at">; Update: Partial<Pick<Lesson, "title" | "section" | "topic" | "starts_at" | "position" | "notes">>; Relationships: [] };
+      lesson_recordings: { Row: { lesson_id: string; url: string; updated_by: string; updated_at: string }; Insert: never; Update: never; Relationships: [] };
       lesson_items: { Row: LessonItem; Insert: Omit<LessonItem, "id">; Update: Partial<Omit<LessonItem, "id">>; Relationships: [] };
       assignment_feedback: {
         Row: AssignmentFeedback;
@@ -479,6 +481,8 @@ export type Database = {
       save_lesson: { Args: { p_id: string | null; p_group_id: string; p_title: string; p_section: string; p_topic: string; p_starts_at: string | null; p_position: number; p_notes: string; p_items: Json }; Returns: string };
       list_my_lessons: { Args: { p_group_id?: string; p_scheduled?: boolean }; Returns: LessonRow[] };
       list_my_lesson_assignments: { Args: Record<string, never>; Returns: LessonHomework[] };
+      set_lesson_recording: { Args: { p_lesson: string; p_url: string | null }; Returns: undefined };
+      list_my_lesson_recordings: { Args: Record<string, never>; Returns: LessonRecording[] };
       assign_lesson_part: { Args: { p_lesson: string; p_part: string; p_due_at: string | null; p_comment: string; p_request_id: string }; Returns: { id: string; student_count: number }[] };
       refresh_my_assignment_deadlines: { Args: Record<string, never>; Returns: undefined };
       expire_assignment_attempt: { Args: { p_user: string; p_submission: string }; Returns: boolean };
