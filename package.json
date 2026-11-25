@@ -23,7 +23,8 @@
     "test:lessons:sql": "node scripts/lessons-sql.test.mjs",
     "test:vocabulary:sql": "node scripts/vocabulary-sql.test.mjs",
     "test:live:sql": "node scripts/live-lessons-sql.test.mjs",
-    "test:materials:sql": "node scripts/course-materials-sql.test.mjs"
+    "test:materials:sql": "node scripts/course-materials-sql.test.mjs",
+    "test:recordings:sql": "node scripts/lesson-recordings-sql.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.107.0",
