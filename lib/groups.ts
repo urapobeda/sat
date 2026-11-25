@@ -9,6 +9,6 @@ export function normalizeGroupCode(code: string) { return code.trim().toUpperCas
 export function getAuthReturnPath(search: string) {
   const next = new URLSearchParams(search).get("next");
   const invitation = next && /^\/(?:join|live)\/[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/.test(next);
-  const course = next && (/^\/(?:course(?:\/(?:texts|hard-questions|practice-tests|useful))?|homework|vocabulary|materials)$/.test(next) || /^\/course\/texts\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(next));
+  const course = next && (/^\/(?:course(?:\/(?:texts|hard-questions|practice-tests|useful))?|homework|vocabulary|materials|profile|schedule|study-plan|progress|recordings|mistakes)$/.test(next) || /^\/course\/texts\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(next));
   return next && (invitation || course) ? next : "/question-bank";
 }

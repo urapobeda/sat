@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { groupRequest } from "@/lib/groupApi";
+import { getSupabaseAuthHeaders } from "@/lib/supabase/authHeaders";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSessionStreak } from "@/lib/sessionStreak";
 import { getCategoriesForSection } from "@/lib/questionBankStructure";
@@ -60,6 +62,7 @@ export function StudentProfile({ studentId }: { studentId?: string }) {
   const [data, setData] = useState<ProfileData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
+  const [signedOut, setSignedOut] = useState(false);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
@@ -78,7 +81,15 @@ export function StudentProfile({ studentId }: { studentId?: string }) {
       0,
     );
     const controller = new AbortController();
-    groupRequest<ProfileData>(
+    getSupabaseAuthHeaders().then((headers) => {
+      if (!active) return;
+      // Guests get a sign-in prompt instead of an API error.
+      if (!headers.Authorization) {
+        setSignedOut(true);
+        return;
+      }
+      setSignedOut(false);
+      return groupRequest<ProfileData>(
       `/api/profile${studentId ? "?studentId=" + studentId : ""}`,
       "GET",
       undefined,
@@ -93,6 +104,7 @@ export function StudentProfile({ studentId }: { studentId?: string }) {
       .catch((e) => {
         if (active) setError(e.message);
       });
+    });
     return () => {
       active = false;
       controller.abort();
@@ -166,6 +178,13 @@ export function StudentProfile({ studentId }: { studentId?: string }) {
       setSaving(false);
     }
   }
+  if (!data && signedOut && !studentId)
+    return (
+      <section className="space-y-4">
+        <h1 className="text-3xl font-bold">My profile</h1>
+        <SignInPrompt message="Sign in to see your profile, target score and progress." next="/profile" />
+      </section>
+    );
   if (!data)
     return (
       <section className="hub-card p-6">
@@ -173,9 +192,6 @@ export function StudentProfile({ studentId }: { studentId?: string }) {
         {error ? (
           <p role="alert">
             {error}{" "}
-            <Link className="hub-text-link" href="/auth">
-              Sign in
-            </Link>{" "}
             <button
               className="cursor-pointer underline"
               onClick={() => setRetry((n) => n + 1)}

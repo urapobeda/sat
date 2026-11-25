@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { StudentShell } from "@/components/dashboard/StudentShell";
 import { CourseTabs } from "@/components/course/CourseTabs";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import { useStudentAccount } from "@/components/dashboard/StudentAccount";
 import { groupRequest } from "@/lib/groupApi";
 import type { StudyGroup } from "@/lib/groups";
@@ -15,7 +15,7 @@ const primary = "min-h-11 cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-s
 const secondary = "min-h-11 cursor-pointer rounded-xl border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50";
 const emptyDraft = { word: "", partOfSpeech: "", definitionEn: "", translationRu: "", example: "", groupId: "", lessonId: "" };
 export function VocabularyPage({ staff = false }: { staff?: boolean }) {
-  return staff ? <VocabularyContent staff /> : <StudentShell active="vocabulary"><div className="mx-auto max-w-6xl px-4 pt-4 sm:px-7"><CourseTabs active="vocabulary" /></div><VocabularyContent staff={false} /></StudentShell>;
+  return staff ? <VocabularyContent staff /> : <StudentShell active="vocabulary"><div className="mx-auto w-full min-w-0 max-w-6xl space-y-6"><CourseTabs active="vocabulary" /><VocabularyContent staff={false} /></div></StudentShell>;
 }
 function VocabularyContent({ staff }: { staff: boolean }) {
   const { userId, isLoading } = useStudentAccount();
@@ -67,9 +67,9 @@ function VocabularyContent({ staff }: { staff: boolean }) {
     }, "");
   }
   const editingAuthor = data?.words.find(word => word.id === editId)?.created_by ?? userId;
-  return <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-7">
+  return <main className="mx-auto w-full min-w-0 max-w-6xl space-y-6">
     <header><h1 className="text-3xl font-bold">Vocabulary</h1><p className="mt-2 text-slate-500">{staff ? "Build your course vocabulary and share it with your groups." : "Words from your teachers and groups. Select one word in Reading & Writing practice or homework to look it up."}</p></header>
-    {isLoading ? <p role="status">Loading your account…</p> : !userId ? <p><Link className="text-blue-600 underline" href="/auth?next=/vocabulary">Sign in</Link> to view your course vocabulary.</p> : <>
+    {isLoading ? <p role="status">Loading your account…</p> : !userId ? <SignInPrompt message="Sign in to view your course vocabulary." next="/vocabulary" /> : <>
       {error ? <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4">{error} <button className={secondary} type="button" onClick={() => setReload(r => r + 1)}>Retry</button></p> : !data ? <p role="status">Loading vocabulary…</p> : null}
       {message ? <p role="status" className="rounded-xl bg-blue-50 p-4 text-sm text-slate-700">{message}</p> : null}
       {staff && data ? <>

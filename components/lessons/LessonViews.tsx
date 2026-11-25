@@ -5,6 +5,7 @@ import { StudentShell } from "@/components/dashboard/StudentShell";
 import { useLessons } from "@/components/lessons/useLessons";
 import { LiveCourseBanner } from "@/components/live/LiveLessonLinks";
 import { CourseTabs } from "@/components/course/CourseTabs";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import { formatLessonDate, lessonHomeworkStatus, LESSON_SECTIONS, LESSON_PARTS, quickLessonDueDate } from "@/lib/lessons";
 import { formatAlmaty } from "@/lib/timezone";
 
@@ -17,9 +18,9 @@ function useLessonTime() {
   return now;
 }
 
-function LoadState({ state }: { state: ReturnType<typeof useLessons> }) {
+function LoadState({ state, next }: { state: ReturnType<typeof useLessons>; next?: string }) {
   if (state.loading) return <p role="status">Loading lessons…</p>;
-  if (state.signedOut) return <div className="hub-card p-5"><p>Sign in to view your lessons.</p><Link className="hub-primary mt-3" href="/auth">Sign in</Link></div>;
+  if (state.signedOut) return <SignInPrompt message="Sign in to view your group lessons." next={next} />;
   if (state.error) return <p role="alert" className="text-sm text-rose-600">{state.error} <button className="cursor-pointer underline" type="button" onClick={state.reload}>Retry</button></p>;
   return null;
 }
@@ -47,7 +48,7 @@ export function LessonListing({ state, schedule = false, staff = false }: { stat
   return <section className="space-y-5">
     {!staff && !schedule ? <LiveCourseBanner lessons={state.lessons} /> : null}
     <header><h1 className="text-3xl font-bold">{schedule ? "Schedule" : "Course plan"}</h1><p className="mt-2 text-slate-600">{schedule ? "Your scheduled group lessons. All times are shown in Asia/Almaty." : "Your group lessons, classwork, and homework in course order."}</p></header>
-    <LoadState state={state} />
+    <LoadState state={state} next={staff ? undefined : schedule ? "/schedule" : "/course"} />
     {!state.loading && !state.error && !state.signedOut ? <>
       {state.homeworkError ? <p role="alert" className="text-sm text-slate-600">Lessons are available, but homework status could not be loaded. <button className="cursor-pointer underline" type="button" onClick={state.reload}>Retry</button></p> : null}
       {groups.length > 1 ? <label className="flex max-w-sm flex-col gap-1 text-sm">Group<select className="min-h-11 rounded-xl border border-slate-200 bg-transparent px-3" value={groupId} onChange={event => setGroupId(event.target.value)}><option value="">All groups</option>{groups.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label> : null}
@@ -65,7 +66,7 @@ export function LessonListing({ state, schedule = false, staff = false }: { stat
 }
 export function CoursePlanPage() {
   const state = useLessons();
-  return <StudentShell active="course"><div className="min-w-0 space-y-5"><CourseTabs active="plan" /><LessonListing state={state} /></div></StudentShell>;
+  return <StudentShell active="course"><div className="mx-auto w-full min-w-0 max-w-6xl space-y-5"><CourseTabs active="plan" /><LessonListing state={state} /></div></StudentShell>;
 }
 export function LessonSchedule({ staff = false }: { staff?: boolean }) {
   const state = useLessons(undefined, true);
@@ -88,7 +89,7 @@ export function LessonCalendar({ state, staff = false }: { state: ReturnType<typ
   const ready = !state.loading && !state.error && !state.signedOut;
   return <section className="min-w-0 space-y-6">
     <header><h1 className="text-3xl font-bold">Schedule</h1><p className="mt-2 text-slate-600">Your upcoming and past group lessons. All dates and times use Asia/Almaty.</p></header>
-    <LoadState state={state} />
+    <LoadState state={state} next={staff ? undefined : "/schedule"} />
     {ready ? <>
       {!rows.length ? <div className="hub-card p-5 text-sm text-slate-600">No lessons have been scheduled yet.</div> : null}
       {groups.length > 1 ? <label className="flex max-w-sm flex-col gap-1 text-sm">Group<select className="min-h-11 rounded-xl border border-slate-200 bg-transparent px-3" value={group} onChange={event => setGroup(event.target.value)}><option value="">All groups</option>{groups.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label> : null}

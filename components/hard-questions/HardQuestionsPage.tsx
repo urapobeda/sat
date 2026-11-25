@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { StudentShell } from "@/components/dashboard/StudentShell";
 import { CourseTabs } from "@/components/course/CourseTabs";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import { HardQuestionsProvider,useHardQuestions } from "@/components/hard-questions/HardQuestionsProvider";
 import { HardQuestionButton } from "@/components/hard-questions/HardQuestionButton";
 import { hardPracticeHref,hardQuestionMatches } from "@/lib/hardQuestions";
@@ -12,9 +13,9 @@ function HardQuestionsContent() {
   const [selected,setSelected]=useState<Set<string>>(()=>new Set());
   const visible=state.items.filter(item=>hardQuestionMatches(item,section,search));
   const selectedIds=state.items.filter(item=>selected.has(item.id)).map(item=>item.id);
-  return <main className="mx-auto min-w-0 max-w-6xl space-y-5 p-4 sm:p-7"><CourseTabs active="hard" />
+  return <main className="mx-auto w-full min-w-0 max-w-6xl space-y-5"><CourseTabs active="hard" />
     <header><h1 className="text-3xl font-bold">Hard questions</h1><p className="mt-2 text-slate-500">Your saved questions and questions with two or more saved incorrect attempts. Results that are still hidden by your teacher are excluded.</p></header>
-    {state.signedOut?<p><Link className="hub-text-link" href="/auth?next=/course/hard-questions">Sign in</Link> to view your Hard questions.</p>:state.loading?<p role="status">Loading Hard questions…</p>:<>
+    {state.signedOut?<SignInPrompt message="Sign in to see the questions you found hardest." next="/course/hard-questions" />:state.loading?<p role="status">Loading Hard questions…</p>:<>
       {state.error?<p role="alert" className="text-amber-700">{state.error} <button className="min-h-11 underline" onClick={state.reload}>Retry</button></p>:null}
       <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Search<input className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3" type="search" maxLength={200} value={search} onChange={event=>setSearch(event.target.value)} /></label><label className="text-sm">Section<select className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-transparent px-3" value={section} onChange={event=>setSection(event.target.value)}><option value="all">All sections</option><option value="math">Math</option><option value="reading-writing">Reading & Writing</option></select></label></div>
       <div className="flex flex-wrap items-center gap-3">{visible.length?<Link className="hub-primary min-h-11" href={hardPracticeHref(undefined,section,search)}>Practice all · {visible.length}</Link>:null}{selectedIds.length?<Link className="hub-primary min-h-11" href={hardPracticeHref(selectedIds)}>Practice selected · {selectedIds.length}</Link>:null}<p className="text-sm text-slate-500">Select up to 100 questions.</p></div>
