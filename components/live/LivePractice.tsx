@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { StudentShell } from "@/components/dashboard/StudentShell";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import { useStudentAccount } from "@/components/dashboard/StudentAccount";
 import { QuestionStem, QuestionAnswers } from "@/components/quiz/QuestionCard";
 import { QuestionHighlightControls, useQuestionHighlight } from "@/components/quiz/QuestionHighlight";
@@ -85,7 +87,7 @@ export function LiveSessionScreen({ code, teacher = false }: { code: string; tea
     catch { setNotice(`Copy this link: ${link}`); }
   }
   return <div className="space-y-5">
-    {state.signedOut ? <div className="hub-card p-6"><p>Sign in with your group account to join live practice.</p><Link className="hub-primary mt-4" href={`/auth?next=${encodeURIComponent(`/live/${code}`)}`}>Sign in</Link></div> : null}
+    {state.signedOut ? <><h1 className="text-2xl font-bold">Live practice</h1><SignInPrompt message="Sign in with your group account to join live practice." next={`/live/${code}`} /></> : null}
     {state.loading ? <p role="status">Loading live practice…</p> : null}
     {state.error ? <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">{state.error} <button className="min-h-11 cursor-pointer underline" type="button" onClick={state.reload}>Retry</button></p> : null}
     {notice ? <p role="status" className="text-sm text-slate-600">{notice}</p> : null}
@@ -131,5 +133,19 @@ export function TeacherLivePage({ lessonId }: { lessonId: string }) {
   </main>;
 }
 export function StudentLivePage({ code }: { code: string }) {
-  return <StudentShell active="course"><main className="mx-auto max-w-3xl space-y-5 p-4 sm:p-7"><Link href="/course" className="hub-text-link text-sm">← Course plan</Link>{LIVE_CODE.test(code) ? <LiveSessionScreen code={code} /> : <p role="alert">Invalid live practice code.</p>}</main></StudentShell>;
+  return <StudentShell active="course"><main className="mx-auto w-full min-w-0 max-w-3xl space-y-5"><Link href="/course" className="hub-text-link text-sm">← Course plan</Link>{LIVE_CODE.test(code) ? <LiveSessionScreen code={code} /> : <InvalidLiveCode code={code} />}</main></StudentShell>;
+}
+
+function InvalidLiveCode({ code }: { code: string }) {
+  const router = useRouter();
+  const [value, setValue] = useState("");
+  const normalized = value.trim().toUpperCase();
+  return <section className="hub-card space-y-4 p-6">
+    <h1 className="text-2xl font-bold">Live practice</h1>
+    <p role="alert" className="text-sm text-slate-700">The code <strong className="break-all">{code.slice(0, 20)}</strong> is not a valid live practice code. Codes have 8 letters and digits — check the link your teacher shared, or type the code below.</p>
+    <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); if (LIVE_CODE.test(normalized)) router.push(`/live/${normalized}`); }}>
+      <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-medium">Live code<input className="min-h-11 rounded-xl border border-slate-200 bg-transparent px-3 font-mono uppercase tracking-widest" autoComplete="off" maxLength={8} value={value} onChange={event => setValue(event.target.value)} placeholder="ABCD2345" /></label>
+      <button className="hub-primary cursor-pointer disabled:opacity-50" type="submit" disabled={!LIVE_CODE.test(normalized)}>Join</button>
+    </form>
+  </section>;
 }
