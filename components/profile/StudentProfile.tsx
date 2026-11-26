@@ -217,7 +217,8 @@ export function StudentProfile({ studentId }: { studentId?: string }) {
     )
     .reduce((s, t) => s + t.seconds, 0);
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 print:space-y-3">
+      <p className="hidden text-sm text-slate-600 print:block">SAT progress report · {calendar ? new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(new Date(calendar.now)) : ""}</p>
       {error ? (
         <p className="rounded-xl bg-amber-50 p-3 text-amber-900" role="alert">
           {error}
@@ -253,16 +254,24 @@ export function StudentProfile({ studentId }: { studentId?: string }) {
                 : "· Update your planned date"}
           </p>
         </div>
+        <button
+          className="min-h-11 cursor-pointer rounded-xl border border-slate-200 px-4 text-sm font-semibold print:hidden"
+          onClick={() => window.print()}
+          title="Print or save as PDF to share with parents"
+          type="button"
+        >
+          Print report
+        </button>
         {!studentId ? (
           <>
             <button
-              className="hub-primary cursor-pointer"
+              className="hub-primary cursor-pointer print:hidden"
               onClick={() => setEditing(!editing)}
               type="button"
             >
               {editing ? "Close" : "Edit profile"}
             </button>
-            <Link className="hub-text-link" href="/progress">
+            <Link className="hub-text-link print:hidden" href="/progress">
               Full progress
             </Link>
           </>
@@ -270,7 +279,7 @@ export function StudentProfile({ studentId }: { studentId?: string }) {
       </header>
       {editing && !studentId ? (
         <form
-          className="hub-card grid gap-3 p-5 sm:grid-cols-2"
+          className="hub-card grid gap-3 p-5 sm:grid-cols-2 print:hidden"
           onSubmit={save}
         >
           {[
@@ -509,7 +518,7 @@ export function StudentProfile({ studentId }: { studentId?: string }) {
         </ul>
       </section>
       {studentId ? (
-        <section className="hub-card p-5">
+        <section className="hub-card p-5 print:hidden">
           <h2 className="text-lg font-semibold">Private teacher notes</h2>
           <p className="text-xs text-slate-600">
             The student cannot see these notes.

@@ -384,3 +384,14 @@ a {
 .homework-runner [data-highlight-tools] button { min-width: 44px; }
 .homework-runner dialog { max-width: 100%; }
 .dark .homework-navigation, .dark .desmos-panel { background: var(--hub-card); color: var(--foreground); }
+
+/* Printable pages (progress report): only the page content, on white paper. */
+@media print {
+  @page { margin: 14mm; }
+  html, body, .hub-shell { background: #fff !important; color: #0f172a !important; }
+  .hub-sidebar, .hub-mobile-bar, .hub-drawer, nextjs-portal { display: none !important; }
+  .hub-card { box-shadow: none !important; border-color: #cbd5e1 !important; break-inside: avoid; }
+  a { color: inherit !important; text-decoration: none !important; }
+  /* Dark theme overrides use !important; beat them so text stays dark on paper. */
+  :root.dark .hub-shell *, :root.dark .hub-shell { color: #0f172a !important; background-color: transparent !important; }
+}
