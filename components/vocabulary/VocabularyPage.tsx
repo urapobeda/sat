@@ -68,7 +68,7 @@ function VocabularyContent({ staff }: { staff: boolean }) {
   }
   const editingAuthor = data?.words.find(word => word.id === editId)?.created_by ?? userId;
   return <main className="mx-auto w-full min-w-0 max-w-6xl space-y-6">
-    <header><h1 className="text-3xl font-bold">Vocabulary</h1><p className="mt-2 text-slate-500">{staff ? "Build your course vocabulary and share it with your groups." : "Words from your teachers and groups. Select one word in Reading & Writing practice or homework to look it up."}</p></header>
+    <header><h1 className="text-3xl font-bold">Vocabulary</h1><p className="mt-2 text-slate-600">{staff ? "Build your course vocabulary and share it with your groups." : "Words from your teachers and groups. Select one word in Reading & Writing practice or homework to look it up."}</p></header>
     {isLoading ? <p role="status">Loading your account…</p> : !userId ? <SignInPrompt message="Sign in to view your course vocabulary." next="/vocabulary" /> : <>
       {error ? <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4">{error} <button className={secondary} type="button" onClick={() => setReload(r => r + 1)}>Retry</button></p> : !data ? <p role="status">Loading vocabulary…</p> : null}
       {message ? <p role="status" className="rounded-xl bg-blue-50 p-4 text-sm text-slate-700">{message}</p> : null}

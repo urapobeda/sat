@@ -28,7 +28,7 @@ export function CourseMaterialsList({useful=false,all=false,heading}:{useful?:bo
   </section>;
 }
 export function StudentMaterialsPage({useful=false}:{useful?:boolean}) {
-  return <StudentShell active="course"><main className="mx-auto w-full min-w-0 max-w-6xl space-y-5"><CourseTabs active={useful?'useful':'texts'} /><header><h1 className="text-3xl font-bold">{useful?'Useful':'Texts'}</h1><p className="mt-2 text-slate-500">{useful?'Notes and links shared by your teachers.':'Read course texts, highlight passages, and look up words in your course vocabulary.'}</p></header><CourseMaterialsList useful={useful} /></main></StudentShell>;
+  return <StudentShell active="course"><main className="mx-auto w-full min-w-0 max-w-6xl space-y-5"><CourseTabs active={useful?'useful':'texts'} /><header><h1 className="text-3xl font-bold">{useful?'Useful':'Texts'}</h1><p className="mt-2 text-slate-600">{useful?'Notes and links shared by your teachers.':'Read course texts, highlight passages, and look up words in your course vocabulary.'}</p></header><CourseMaterialsList useful={useful} /></main></StudentShell>;
 }
 export function MaterialReaderPage({materialId}:{materialId:string}) {
   return <StudentShell active="course"><MaterialReader materialId={materialId} /></StudentShell>;
