@@ -8,6 +8,11 @@ import { CourseTabs } from "@/components/course/CourseTabs";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { formatLessonDate, lessonHomeworkStatus, LESSON_SECTIONS, LESSON_PARTS, quickLessonDueDate } from "@/lib/lessons";
 import { formatAlmaty } from "@/lib/timezone";
+import { buildLessonCalendar, downloadCalendar, type CalendarLesson } from "@/lib/calendarExport";
+
+function exportLessons(lessons: CalendarLesson[], filename: string) {
+  downloadCalendar(buildLessonCalendar(lessons, { origin: window.location.origin }), filename);
+}
 
 function useLessonTime() {
   const [now, setNow] = useState(() => Date.now());
@@ -92,6 +97,7 @@ export function LessonCalendar({ state, staff = false }: { state: ReturnType<typ
     <LoadState state={state} next={staff ? undefined : "/schedule"} />
     {ready ? <>
       {!rows.length ? <div className="hub-card p-5 text-sm text-slate-600">No lessons have been scheduled yet.</div> : null}
+      {rows.some(lesson => Date.parse(lesson.starts_at!) >= now) ? <div className="flex flex-wrap items-center gap-3"><button className="hub-primary min-h-11 cursor-pointer" type="button" onClick={() => exportLessons(rows.filter(lesson => Date.parse(lesson.starts_at!) >= now), "sat-lessons.ics")}>Add upcoming lessons to calendar</button><p className="text-sm text-slate-500">Downloads an .ics file for Google Calendar, Apple Calendar or Outlook, with a reminder 30 minutes before each lesson (lessons are shown as 90 minutes long).</p></div> : null}
       {groups.length > 1 ? <label className="flex max-w-sm flex-col gap-1 text-sm">Group<select className="min-h-11 rounded-xl border border-slate-200 bg-transparent px-3" value={group} onChange={event => setGroup(event.target.value)}><option value="">All groups</option>{groups.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label> : null}
       <div className="grid gap-3 sm:grid-cols-3">{[
         ["Upcoming", rows.filter(lesson => Date.parse(lesson.starts_at!) >= now).length],
@@ -108,7 +114,7 @@ export function LessonCalendar({ state, staff = false }: { state: ReturnType<typ
           </div>; })}
         </div>
       </div>
-      <div className="hub-card p-5"><h2 className="hub-section-title">{monthName} lessons</h2>{!monthRows.length ? <p className="mt-3 text-sm text-slate-600">No lessons scheduled this month.</p> : <ul className="mt-3 divide-y divide-slate-200">{monthRows.map(({ lesson }) => <li className="min-w-0 py-4" key={lesson.id}><Link className="hub-text-link font-medium [overflow-wrap:anywhere]" href={href(lesson.id)}>{lesson.title}</Link><p className="mt-1 text-sm text-slate-600">{formatLessonDate(lesson.starts_at)} · {lesson.group_name} · {lesson.teacher_name}</p>{lesson.topic ? <p className="mt-1 text-sm text-slate-500">{lesson.topic}</p> : null}</li>)}</ul>}</div>
+      <div className="hub-card p-5"><h2 className="hub-section-title">{monthName} lessons</h2>{!monthRows.length ? <p className="mt-3 text-sm text-slate-600">No lessons scheduled this month.</p> : <ul className="mt-3 divide-y divide-slate-200">{monthRows.map(({ lesson }) => <li className="min-w-0 py-4" key={lesson.id}><Link className="hub-text-link font-medium [overflow-wrap:anywhere]" href={href(lesson.id)}>{lesson.title}</Link><p className="mt-1 text-sm text-slate-600">{formatLessonDate(lesson.starts_at)} · {lesson.group_name} · {lesson.teacher_name}</p>{lesson.topic ? <p className="mt-1 text-sm text-slate-500">{lesson.topic}</p> : null}{Date.parse(lesson.starts_at!) >= now ? <button className="hub-text-link mt-2 min-h-11 cursor-pointer text-sm" type="button" onClick={() => exportLessons([lesson], `lesson-${lesson.position}.ics`)}>Add to calendar</button> : null}</li>)}</ul>}</div>
     </> : null}
   </section>;
 }
