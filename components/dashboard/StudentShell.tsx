@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { BookOpen, CalendarDays, Calculator, ChartNoAxesCombined, ClipboardList, FileText, FolderOpen, Home, Menu, NotebookPen, PanelLeftClose, PanelLeftOpen, Target, Video, X } from "lucide-react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { BookOpen, CalendarDays, Calculator, ChartNoAxesCombined, ClipboardList, FileText, FolderOpen, Home, Menu, NotebookPen, Target, Video, X } from "lucide-react";
 import { StudentAccount, StudentAccountProvider } from "@/components/dashboard/StudentAccount";
 import { BearIcon } from "@/components/dashboard/BearIcon";
+import { HoverSidebar, SidebarPin } from "@/components/dashboard/HoverSidebar";
 
 const groups = [
   { title: "Workspace", items: [
@@ -38,7 +39,6 @@ export function StudentShell({ active, children, exam = false, guardExit = false
   exam?: boolean;
   guardExit?: boolean;
 }) {
-  const [collapsed, setCollapsed] = useState(exam);
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerId = useId();
 
@@ -52,18 +52,18 @@ export function StudentShell({ active, children, exam = false, guardExit = false
     return () => window.removeEventListener("beforeunload", beforeUnload);
   }, [guardExit]);
 
-  function renderNav(compact: boolean) {
+  function renderNav(compact: boolean, rail = false) {
     return (
-      <nav aria-label="Main navigation" className="min-h-0 flex-1 space-y-4 overflow-y-auto px-1.5 py-2">
+      <nav aria-label="Main navigation" className={`min-h-0 flex-1 overflow-y-auto ${rail?'hub-sidebar-navigation':'space-y-4 px-1.5 py-2'}`}>
         {groups.map((group) => (
           <div key={group.title}>
-            <p className={compact ? "sr-only" : "mb-1 px-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500"}>{group.title}</p>
+            <p className={rail ? group.title==='Workspace'?'sr-only':'hub-sidebar-section' : "mb-1 px-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500"}>{group.title}</p>
             <div className="space-y-0.5">
               {group.items.map((item) => (
                 <Link
                   aria-current={item.id === active ? "page" : undefined}
                   aria-label={compact ? item.label : undefined}
-                  className={`hub-nav-link ${compact ? "justify-center px-0" : "gap-3 px-2.5"}`}
+                  className={`hub-nav-link ${rail ? "hub-sidebar-link" : "gap-3 px-2.5"}`}
                   href={item.href}
                   key={item.id}
                   onNavigate={(event) => {
@@ -73,7 +73,7 @@ export function StudentShell({ active, children, exam = false, guardExit = false
                   title={compact ? item.label : undefined}
                 >
                   <item.icon aria-hidden="true" className="shrink-0" size={18} strokeWidth={1.8} />
-                  {compact ? null : item.label}
+                  {rail ? <span className="hub-sidebar-label">{item.label}</span> : item.label}
                 </Link>
               ))}
             </div>
@@ -83,13 +83,13 @@ export function StudentShell({ active, children, exam = false, guardExit = false
     );
   }
 
-  function renderBrand(compact: boolean) {
+  function renderBrand(compact: boolean, rail = false) {
     return (
       <div className={`flex min-w-0 items-center gap-2.5 ${compact ? "justify-center" : ""}`}>
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-500 text-white">
+        <span className={`grid size-9 shrink-0 place-items-center rounded-xl bg-blue-500 text-white ${rail?'hub-sidebar-brand-mark':''}`}>
           <BearIcon size={24} />
         </span>
-        {compact ? null : <span className="whitespace-nowrap text-base font-bold tracking-tight">SAT Hub</span>}
+        {rail ? <span className="hub-sidebar-label whitespace-nowrap text-base font-bold tracking-tight">SAT Hub</span> : compact ? null : <span className="whitespace-nowrap text-base font-bold tracking-tight">SAT Hub</span>}
       </div>
     );
   }
@@ -115,18 +115,11 @@ export function StudentShell({ active, children, exam = false, guardExit = false
             </div>
           </div>
         </dialog>
-        <aside className={`hub-sidebar sticky top-0 hidden h-dvh shrink-0 flex-col gap-3 overflow-hidden p-3 motion-safe:transition-[width] lg:flex ${collapsed ? "w-[4.5rem]" : "w-[var(--hub-sidebar-width)]"}`}>
-          <div className={`flex items-center gap-2 ${collapsed ? "flex-col" : "justify-between px-1"}`}>
-            {renderBrand(collapsed)}
-            <button aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!collapsed} className="hub-nav-button" onClick={() => setCollapsed(!collapsed)} type="button">
-              {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-            </button>
-          </div>
-          {renderNav(collapsed)}
-          <div className={`flex flex-col gap-3 border-t border-white/10 pt-3 ${collapsed ? "items-center" : "px-1"}`}>
-            {guardExit ? null : <StudentAccount compact={collapsed} />}
-          </div>
-        </aside>
+        <HoverSidebar>{({compact,pinned,togglePin})=><>
+          <div className="hub-sidebar-header">{renderBrand(false,true)}<SidebarPin pinned={pinned} onClick={togglePin}/></div>
+          {renderNav(compact,true)}
+          <div className="hub-sidebar-account min-w-0">{guardExit ? null : <StudentAccount compact={compact}/>}</div>
+        </>}</HoverSidebar>
         <div className={exam ? "min-h-0 min-w-0 flex-1 overflow-y-auto" : "min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10"}>
           {children}
         </div>
